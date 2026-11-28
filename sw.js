@@ -1,7 +1,7 @@
 /* FMC Fault Entry - offline copy of the app.
    The page is fetched fresh when there is internet; the saved copy is used when there is none.
    Requests to Google Apps Script are never touched. */
-const CACHE = 'fmc-app-v4';
+const CACHE = 'fmc-app-v6';
 const SHELL = ['./', './index.html'];
 
 self.addEventListener('install', (e) => {
