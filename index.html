@@ -678,7 +678,7 @@
    SETUP: paste your Apps Script "Web app URL" (ends with /exec) below.
    ===================================================================== */
 var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7S0fwZ1EwA-LZT7hWfqAAKsM2-HIPSnGFD_QAG3n-m0/exec';
-var APP_VERSION = '6.0';
+var APP_VERSION = '6.1';
 
 (function () {
   var TOKEN_KEY = 'fmc_token', CFG_KEY = 'fmc_cfg', QUEUE_KEY = 'fmc_queue';
@@ -686,7 +686,8 @@ var APP_VERSION = '6.0';
                     'restore', 'location', 'reason', 'agency', 'odtr', 'desc'];
   var DEFAULT_REQ = { faultName: 1, date: 1, aerial: 1, location: 1, reason: 1, desc: 1 };
   var state = { token: null, name: '', lists: null, settings: null, aerial: '', entryId: null,
-                flushing: false, restoreTouched: false, delArmed: null, booted: false, dirty: false };
+                flushing: false, restoreTouched: false, delArmed: null, booted: false, dirty: false,
+                listsAt: 0, refreshing: false, skipListCheck: false };
 
   function $(id) { return document.getElementById(id); }
   function show(id) {
@@ -750,7 +751,7 @@ var APP_VERSION = '6.0';
     b.className = 'net ' + (online ? 'on' : 'off');
     b.textContent = online ? 'Online' : 'Offline';
   }
-  window.addEventListener('online', function () { setNet(true); flushQueue(true); });
+  window.addEventListener('online', function () { setNet(true); flushQueue(true); refreshLists(true); });
   window.addEventListener('offline', function () { setNet(false); });
   setNet(navigator.onLine !== false);
 
@@ -856,7 +857,7 @@ var APP_VERSION = '6.0';
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) {
       if (!state.restoreTouched && $('fRes')) $('fRes').value = nowTime();
-      if (state.token) flushQueue(false);
+      if (state.token) { flushQueue(false); refreshLists(false); }
     }
   });
 
@@ -871,6 +872,7 @@ var APP_VERSION = '6.0';
   function signedIn(res) {
     if (res.token) { state.token = res.token; store(TOKEN_KEY, res.token); }
     state.name = res.name; state.lists = res.lists; state.settings = res.settings || null;
+    state.listsAt = Date.now();
     saveCfg();
     $('whoName').textContent = res.name;
     $('whoBox').classList.remove('hidden');
@@ -894,13 +896,62 @@ var APP_VERSION = '6.0';
   }
   // fresh data arrived after the form was already opened from the saved copy
   function lateRefresh(res) {
-    state.name = res.name; state.lists = res.lists; state.settings = res.settings || null;
-    saveCfg();
-    $('whoName').textContent = res.name;
+    applyLists(res);
     setNet(true);
-    if (!state.dirty) buildForm();
     flushQueue(true);
   }
+
+  /* ---------- keep the dropdown lists fresh while the app stays open ----------
+     The office can change the Lists tab at any time. The phone re-reads the lists when the
+     app comes back to the screen, when internet returns, every few minutes, and before sending. */
+  var LIST_MAX_AGE = 10 * 60 * 1000;
+  var PICK_NAMES = { exchange: 'exchange', aerial: 'Aerial / Underground', type: 'type', cable: 'cable type',
+                     reason: 'reason category', agency: 'agency' };
+  function applyLists(res) {
+    if (res.token) { state.token = res.token; store(TOKEN_KEY, res.token); }
+    var old = { exchange: $('fExch').value, type: $('fType').value, cable: $('fCable').value,
+                reason: $('fReason').value, agency: $('fAgency').value, aerial: state.aerial };
+    state.name = res.name; state.lists = res.lists; state.settings = res.settings || null;
+    state.listsAt = Date.now();
+    saveCfg();
+    $('whoName').textContent = res.name;
+    var L = state.lists;
+    buildPills();
+    fillExchanges($('fExch'), L.exchanges);
+    fillSelect($('fType'), L.type, 'Select…');
+    fillSelect($('fCable'), L.cable, 'Select…');
+    fillSelect($('fReason'), L.reason, 'Select reason…');
+    fillSelect($('fAgency'), L.agency, 'Select agency…');
+    applySettings();
+    var els = { exchange: $('fExch'), type: $('fType'), cable: $('fCable'), reason: $('fReason'), agency: $('fAgency') };
+    var lost = [];
+    Object.keys(els).forEach(function (k) {
+      if (!old[k]) return;
+      els[k].value = old[k];
+      if (els[k].value !== old[k]) { els[k].value = ''; els[k].classList.add('invalid'); lost.push(k); }
+    });
+    if (old.aerial && (L.aerial || []).indexOf(old.aerial) < 0) { state.aerial = ''; $('aerialSet').classList.add('invalid'); lost.push('aerial'); }
+    renderPills();
+    if (lost.length) {
+      var e = $('formErr');
+      e.textContent = 'The office updated the lists. Please select again: ' + lost.map(function (k) { return PICK_NAMES[k]; }).join(', ') + '.';
+      e.classList.remove('hidden');
+    }
+    return lost;
+  }
+  function refreshLists(force, done) {
+    done = done || function () {};
+    if (!state.token || state.refreshing || navigator.onLine === false || !state.lists) { done(null); return; }
+    if (!force && Date.now() - state.listsAt < LIST_MAX_AGE) { done(null); return; }
+    state.refreshing = true;
+    call('resume', [state.token, APP_VERSION], function (res) {
+      state.refreshing = false;
+      if (res && res.ok) { done(applyLists(res)); return; }
+      if (res && res.relogin) { toLogin(res.msg); return; }
+      done(null);
+    }, function () { state.refreshing = false; done(null); });
+  }
+  setInterval(function () { if (!document.hidden) refreshLists(false); }, 5 * 60 * 1000);
   function toLogin(msg) {
     state.token = null; store(TOKEN_KEY, null);
     $('whoBox').classList.add('hidden');
@@ -1399,11 +1450,33 @@ var APP_VERSION = '6.0';
     if (d.location && !validLoc(d.location)) bad.push({ el: els.location, msg: 'Location must be Latitude, Longitude (e.g. 31.5204, 74.3587).' });
 
     if (bad.length) {
+      state.skipListCheck = false;
       bad.forEach(function (b) { b.el.classList.add('invalid'); });
       var e = $('formErr'); e.textContent = bad[0].msg; e.classList.remove('hidden');
       bad[0].el.scrollIntoView({ behavior: 'smooth', block: 'center' });
       return;
     }
+
+    // lists older than 2 minutes: read the latest lists first (max 8 s), so a removed item is not sent
+    if (!state.skipListCheck && state.token && navigator.onLine !== false && Date.now() - state.listsAt > 2 * 60 * 1000) {
+      var finished = false;
+      var go = function (lost) {
+        if (finished) return; finished = true;
+        hideBanners();
+        if (lost && lost.length) {                       // a chosen item was removed: member picks again
+          var first = document.querySelector('#faultForm .invalid');
+          if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          return;
+        }
+        state.skipListCheck = true;
+        $('faultForm').dispatchEvent(new Event('submit', { cancelable: true }));
+      };
+      showOk('Checking the latest lists…');
+      setTimeout(function () { go(null); }, 8000);       // weak signal: send anyway, the entry is never lost
+      refreshLists(true, go);
+      return;
+    }
+    state.skipListCheck = false;
 
     var q = queue(); q.push({ data: d, savedAt: Date.now() }); saveQueue(q);
     resetForm();
