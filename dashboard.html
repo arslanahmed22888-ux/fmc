@@ -62,11 +62,43 @@
   .latest { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #eef1f3; }
   .latest b { display: block; font-size: 13px; font-weight: 600; } .latest span { font-size: 12px; color: var(--muted); }
   .badge { font-size: 12px; font-weight: 700; color: #fff; background: var(--red); border-radius: 20px; padding: 3px 10px; }
-  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; align-items: stretch; }
+  .grid3 > .card { height: 100%; min-width: 0; }
+  .grow { flex: 1 1 auto; }
+  .spread { justify-content: space-between; }
+  .seeall { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 10px; white-space: nowrap; border: 1px solid var(--line); border-radius: 9px;
+            background: #fff; color: var(--teal); font-size: 13px; font-weight: 600; cursor: pointer; }
+  .seeall:hover { background: #ecf7f5; border-color: #b9e3da; }
+  .seeall:focus-visible, .mbtn:focus-visible, .x:focus-visible, .msearch input:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+  .overlay { position: fixed; inset: 0; background: rgba(15, 42, 51, .45); display: flex; align-items: center; justify-content: center; z-index: 2000; padding: 16px; }
+  .modal { width: min(640px, 100%); max-height: min(720px, 100%); background: #fff; border-radius: 16px; display: flex; flex-direction: column; box-shadow: 0 24px 60px rgba(15, 42, 51, .28); overflow: hidden; }
+  .mhead { padding: 18px 20px 12px; display: flex; flex-direction: column; gap: 12px; border-bottom: 1px solid var(--soft); }
+  .mtop { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .mtop h3 { margin: 0; font-size: 19px; font-weight: 800; }
+  .mtop p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+  .x { width: 36px; height: 36px; border-radius: 9px; border: 1px solid var(--soft); background: #fff; color: var(--ink); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; }
+  .msearch { flex: 1 1 200px; position: relative; }
+  .msearch svg { position: absolute; left: 10px; top: 10px; color: #6b7780; }
+  .msearch input { width: 100%; height: 38px; border: 1px solid var(--line); border-radius: 9px; padding: 0 10px 0 34px; font-size: 13px; }
+  .mlist { overflow-y: auto; padding: 6px 20px 10px; }
+  .mrow { display: grid; grid-template-columns: 30px minmax(0, 1fr) 44px 52px; align-items: center; column-gap: 12px; row-gap: 6px; padding: 10px 0; border-bottom: 1px solid #eef1f3; }
+  .mrow:last-child { border-bottom: 0; }
+  .rank { width: 28px; height: 28px; border-radius: 14px; background: #f1f4f6; color: #4b5563; font-size: 12px; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
+  .rank.top { background: #ecf7f5; color: var(--teal); }
+  .rname { font-size: 14px; font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .rbar { grid-column: 2 / 3; }
+  .rnum { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .rpct { text-align: right; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .mrow.zero .rname, .mrow.zero .rnum { color: #9aa4ab; font-weight: 500; }
+  .mfoot { padding: 12px 20px; border-top: 1px solid var(--soft); display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+  .mbtn { min-height: 38px; padding: 0 16px; border-radius: 9px; border: 0; background: var(--head); color: #fff; font-size: 13px; font-weight: 600; cursor: pointer; }
+  @media (max-width: 560px) { .overlay { align-items: flex-end; padding: 0; } .modal { width: 100%; max-height: 88%; border-radius: 16px 16px 0 0; } }
+  @media (prefers-reduced-motion: no-preference) { .modal { animation: pop .18s ease-out; } @keyframes pop { from { transform: translateY(8px); opacity: .6; } to { transform: none; opacity: 1; } } }
   .col { display: flex; flex-direction: column; gap: 12px; }
   .hd { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; }
   .hd small { font-size: 12px; color: var(--muted); }
-  .daily { height: 150px; display: flex; gap: 3px; align-items: flex-end; }
+  .daily { min-height: 150px; flex: 1 1 auto; display: flex; gap: 3px; align-items: flex-end; }
   .daily span { flex: 1 1 0; min-width: 2px; border-radius: 3px 3px 1px 1px; background: #9fd8cc; position: relative; }
   .daily span.last { background: var(--teal); }
   .axis { display: flex; justify-content: space-between; font-size: 11px; color: #8a949c; }
@@ -157,8 +189,8 @@
   <div class="grid3">
     <section class="card col" aria-label="Faults per day"><div class="hd"><h2>Faults per day</h2><small id="dailyNote"></small></div>
       <div class="daily" id="daily" role="img" aria-label="Faults per day"></div><div class="axis" id="dailyAxis"></div></section>
-    <section class="card col" aria-label="Top reasons"><h2>Top reasons</h2><div id="reasons" class="col" style="gap:10px"></div></section>
-    <section class="card col" aria-label="Breakdown"><h2>Breakdown</h2><div id="splits" class="col" style="gap:16px"></div></section>
+    <section class="card col" aria-label="Top reasons"><div class="hd" style="align-items:center"><h2>Top reasons</h2><button type="button" class="seeall hidden" id="seeAll">See all <span id="allCount"></span><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18l6-6-6-6"></path></svg></button></div><div id="reasons" class="col grow spread" style="gap:10px"></div></section>
+    <section class="card col" aria-label="Breakdown"><h2>Breakdown</h2><div id="splits" class="col grow spread" style="gap:16px"></div></section>
   </div>
 
   <section class="card col" aria-label="Team performance">
@@ -181,6 +213,27 @@
     <div class="pager"><span id="pgText"></span><div style="display:flex;gap:6px"><button type="button" id="pgPrev">Previous</button><button type="button" id="pgNext">Next</button></div></div>
   </section>
 </main>
+
+<div class="overlay hidden" id="rOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rTitle">
+    <div class="mhead">
+      <div class="mtop">
+        <div><h3 id="rTitle">All reasons</h3><p id="rSub"></p></div>
+        <button type="button" class="x" id="rClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <div class="tools">
+        <div class="msearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M21 21l-4.3-4.3"></path></svg>
+          <input type="text" id="rQ" placeholder="Search reason…" aria-label="Search reason"></div>
+        <div class="seg" role="group" aria-label="Sort" id="rSort">
+          <button type="button" data-s="count" aria-pressed="true">Most faults</button>
+          <button type="button" data-s="az" aria-pressed="false">A – Z</button>
+        </div>
+      </div>
+    </div>
+    <div class="mlist" id="rList"></div>
+    <div class="mfoot"><span id="rFoot"></span><button type="button" class="mbtn" id="rDone">Close</button></div>
+  </div>
+</div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
@@ -344,7 +397,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
     var byDay = {}; rows.forEach(function (r) { byDay[r.d] = (byDay[r.d] || 0) + 1; });
     var mx = 1; days.forEach(function (x) { if ((byDay[x] || 0) > mx) mx = byDay[x]; });
     $('daily').innerHTML = days.map(function (x, i) {
-      var n = byDay[x] || 0; return '<span class="' + (i === days.length - 1 ? 'last' : '') + '" title="' + nice(x) + ': ' + n + '" style="height:' + Math.max(2, Math.round(n / mx * 140)) + 'px"></span>';
+      var n = byDay[x] || 0; return '<span class="' + (i === days.length - 1 ? 'last' : '') + '" title="' + nice(x) + ': ' + n + '" style="height:' + Math.max(1.5, n / mx * 100).toFixed(1) + '%"></span>';
     }).join('');
     $('daily').setAttribute('aria-label', 'Faults per day, highest ' + mx);
     $('dailyNote').textContent = rows.length + ' total';
@@ -352,6 +405,11 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
 
     // reasons
     var rc = {}; rows.forEach(function (r) { if (r.reason) rc[r.reason] = (rc[r.reason] || 0) + 1; });
+    RS = { rc: rc, total: rows.length, R: R };
+    var allNames = reasonNames(rc);
+    $('allCount').textContent = allNames.length;
+    $('seeAll').classList.toggle('hidden', !allNames.length);
+    if (!$('rOverlay').classList.contains('hidden')) renderReasons();
     var keys = Object.keys(rc).sort(function (a, b) { return rc[b] - rc[a]; }).slice(0, 6), top = keys.length ? rc[keys[0]] : 1;
     $('reasons').innerHTML = keys.length ? keys.map(function (k) {
       return '<div class="rs"><div class="t"><span>' + esc(k) + '</span><b>' + rc[k] + '</b></div><div class="track"><span class="fill" style="width:' + Math.round(rc[k] / top * 100) + '%"></span></div></div>';
@@ -444,6 +502,48 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
     });
     if (b.length && !fitted) { map.fitBounds(b, { padding: [30, 30], maxZoom: 14 }); fitted = true; }
   }
+
+  /* ---------- all reasons popup ---------- */
+  var RS = null, rSort = 'count', rQ = '';
+  function reasonNames(rc) {
+    var seen = {}, out = [];
+    Object.keys(rc).forEach(function (k) { if (!seen[k]) { seen[k] = 1; out.push(k); } });
+    (D && D.reasons || []).forEach(function (k) { k = String(k).trim(); if (k && !seen[k]) { seen[k] = 1; out.push(k); } });
+    return out;
+  }
+  function renderReasons() {
+    if (!RS) return;
+    var rc = RS.rc, total = RS.total, names = reasonNames(rc);
+    var ranked = names.slice().sort(function (a, b) { return (rc[b] || 0) - (rc[a] || 0) || a.localeCompare(b); });
+    var rank = {}; ranked.forEach(function (k, i) { rank[k] = rc[k] ? i + 1 : null; });
+    var top = ranked.length ? (rc[ranked[0]] || 1) : 1;
+    var list = (rSort === 'az' ? names.slice().sort(function (a, b) { return a.localeCompare(b); }) : ranked)
+      .filter(function (k) { return !rQ || k.toLowerCase().indexOf(rQ) >= 0; });
+    var used = names.filter(function (k) { return rc[k]; }).length;
+    $('rSub').textContent = nice(RS.R.from) + (RS.R.from !== RS.R.to ? ' – ' + nice(RS.R.to) : '') + ' · ' + total + ' faults · ' + used + ' reasons used';
+    $('rList').innerHTML = list.length ? list.map(function (k) {
+      var n = rc[k] || 0, pct = total ? n / total * 100 : 0, rk = rank[k];
+      return '<div class="mrow' + (n ? '' : ' zero') + '"><span class="rank' + (rk && rk <= 3 ? ' top' : '') + '">' + (rk || '–') + '</span>' +
+        '<span class="rname">' + esc(k) + '</span><span class="rnum">' + n + '</span>' +
+        '<span class="rpct">' + (n ? pct.toFixed(pct < 10 ? 1 : 0) + '%' : '–') + '</span>' +
+        '<div class="track rbar"><span class="fill" style="width:' + Math.round(n / top * 100) + '%"></span></div></div>';
+    }).join('') : '<p class="empty" style="text-align:center">No reason matches this search.</p>';
+    $('rFoot').textContent = 'Showing ' + list.length + ' of ' + names.length + ' reasons';
+  }
+  function openReasons() { $('rOverlay').classList.remove('hidden'); renderReasons(); $('rQ').focus({ preventScroll: true }); }
+  function closeReasons() { $('rOverlay').classList.add('hidden'); $('seeAll').focus(); }
+  $('seeAll').addEventListener('click', openReasons);
+  $('rClose').addEventListener('click', closeReasons);
+  $('rDone').addEventListener('click', closeReasons);
+  $('rOverlay').addEventListener('click', function (e) { if (e.target === this) closeReasons(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('rOverlay').classList.contains('hidden')) closeReasons(); });
+  $('rQ').addEventListener('input', function () { rQ = this.value.trim().toLowerCase(); renderReasons(); });
+  $('rSort').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    rSort = b.getAttribute('data-s');
+    Array.prototype.forEach.call(this.children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+    renderReasons();
+  });
 
   /* ---------- events ---------- */
   document.querySelector('.seg').addEventListener('click', function (e) {
