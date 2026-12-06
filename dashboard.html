@@ -252,7 +252,7 @@
   .hero h1 { font-size: 46px; margin: 12px 0 6px; letter-spacing: -1.5px; }
   .hero .sub { margin: 0 0 14px; font-size: 14.5px; }
   .hbtn, .datep { min-height: 42px; height: 42px; }
-  .ring { width: 150px; height: 150px; } .rtxt b { font-size: 40px; } .rtxt small { font-size: 11px; }
+  .ring { width: 195px; height: 195px; } .rtxt b { font-size: 52px; } .rtxt small { font-size: 13.5px; }
   .rbg, .rfg { stroke-width: 9; }
   .hr { gap: 0; }
   main.wrap { margin-top: -150px; }
@@ -266,7 +266,7 @@
   .filters .chip, .filters .fsel, .filters .flab input, .filters .search input { border-color: rgba(255,255,255,.35); }
   .filters .chip[aria-pressed="true"] { background: #8dc63f; color: #063d20; box-shadow: none; }
   .filters .vline { background: rgba(255,255,255,.25); }
-  @media (max-width: 1000px) { .hero h1 { font-size: 34px; } .ring { width: 120px; height: 120px; } }
+  @media (max-width: 1000px) { .hero h1 { font-size: 34px; } .ring { width: 150px; height: 150px; } .rtxt b { font-size: 40px; } .rtxt small { font-size: 11.5px; } }
 /* ===== compact KPI cards ===== */
   .kpis { grid-template-columns: repeat(5, minmax(0,1fr)); gap: 16px; }
   .kpi { flex-direction: row; align-items: center; gap: 14px; padding: 16px 18px; border-radius: 20px; }
@@ -292,6 +292,30 @@
     background-size: 22px 22px, 600px 400px, 100% 100%, 100% 100%;
     background-attachment: fixed; }
 /* ===== live-page additions ===== */
+.kcut { outline: none; } .kcut:focus-visible { box-shadow: 0 0 0 3px #8dc63f; }
+.kpis { grid-template-columns: minmax(330px,1.75fr) repeat(4, minmax(0,1fr)); }
+@media (max-width: 1100px) { .kpis { grid-template-columns: repeat(auto-fit, minmax(220px,1fr)); } .ktot { grid-column: 1 / -1; } }
+.ktot { flex-direction: column; align-items: stretch; gap: 10px; }
+.ktot .ktop { display: flex; align-items: center; gap: 14px; }
+.ktot .eq { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.ktot .part { display: flex; flex-direction: column; align-items: center; }
+.ktot .part .v { font-size: 26px; line-height: 1.05; order: 0; }
+.ktot .part small { font-size: 11.5px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.ktot .po .v { color: #b45309; } .ktot .pt .v { color: #0b6b35; }
+.ktot .op { font-size: 18px; font-weight: 800; color: #8aa392; margin-top: -14px; }
+.ktot .sbar { display: flex; gap: 2px; height: 8px; border-radius: 6px; overflow: hidden; background: #eef6e6; }
+.ktot .sbar i { display: block; height: 100%; transition: flex .6s cubic-bezier(.2,.8,.2,1); }
+.ktot .sbar .bc { background: linear-gradient(90deg,#0b7a3e,#8dc63f); } .ktot .sbar .bo { background: #f59e0b; }
+.ktot .s { order: 0; }
+@media (max-width: 480px) { .ktot { padding: 14px; } .ktot .ktop { gap: 10px; } .ktot .ki { width: 38px; height: 38px; } .ktot .eq { gap: 5px; } .ktot .part .v { font-size: 22px; } .ktot .part small { font-size: 10.5px; } .ktot .op { font-size: 15px; } .ktot .ktop::after { display: none; } }
+.ktot .ktop::after { content: "⚙"; margin-left: auto; align-self: flex-start; font-size: 12px; color: #8aa392; }
+.cbox { display: grid; grid-template-columns: 22px minmax(0,1fr) 40px; align-items: center; gap: 10px; padding: 10px 4px; border-bottom: 1px solid #eef5e8; cursor: pointer; font-size: 14px; }
+.cbox input { width: 18px; height: 18px; accent-color: #0b7a3e; cursor: pointer; }
+.cbox .cn { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
+.cbox.off span { color: #9aa4ab; }
+.cbtns { display: flex; gap: 8px; }
+.cbtns button { min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: #fff; color: #0b6b35; font-weight: 600; font-size: 13px; cursor: pointer; }
+.cbtns .mbtn { background: var(--g1); color: #fff; border: 0; padding: 0 18px; }
 /* one search only (top bar); the filters panel is a single row */
 .filters .search { display: none; }
 .tsearch input { width: 220px; } .tsearch input:focus { width: 300px; }
@@ -420,6 +444,20 @@ body.nodata .hfilt, body.nodata .hr { display: none; }
     <div class="pager"><span id="pgText"></span><div style="display:flex;gap:6px"><button type="button" id="pgPrev">Previous</button><button type="button" id="pgNext">Next</button></div></div>
   </section>
 </main>
+</div>
+
+<div class="overlay hidden" id="cOverlay">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cTitle">
+    <div class="mhead">
+      <div class="mtop">
+        <div><h3 id="cTitle">Actual cuts vs Other faults</h3><p id="cSub">Ticked reasons count as <b>Actual cuts</b>. Unticked reasons go to <b>Other faults</b>.</p></div>
+        <button type="button" class="x" id="cClose" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button>
+      </div>
+      <div class="cbtns"><button type="button" id="cAll">Tick all</button><button type="button" id="cNone">Untick all</button></div>
+    </div>
+    <div class="mlist" id="cList"></div>
+    <div class="mfoot"><span id="cFoot"></span><div class="cbtns"><button type="button" id="cCancel">Cancel</button><button type="button" class="mbtn" id="cSave">Save</button></div></div>
+  </div>
 </div>
 
 <div class="overlay hidden" id="rOverlay">
@@ -577,6 +615,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
       return [(d < 0 ? '▼ ' : '▲ ') + Math.abs(d) + ' min ' + (better ? 'better' : 'slower'), better ? 'up' : 'down'];
     }
     var cr = cmp(avg(re), avg(pre), true), cp = cmp(avg(rp), avg(prp), true);
+    var cuts = rows.filter(isCut).length, other = rows.length - cuts;
     var kp = [
       ['Total faults', rows.length, (diff > 0 ? '▲ ' + diff : diff < 0 ? '▼ ' + (-diff) : '= same') + ' vs ' + R.vs, diff >= 0 ? 'up' : 'down'],
       ['Avg time to reach', dur(avg(re)), cr[0], cr[1]],
@@ -586,6 +625,14 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
     ];
     $('kpis').innerHTML = kp.map(function (k) {
       var ic = KI[k[0]] || '';
+      if (k[0] === 'Total faults') {
+        return '<div class="card kpi ktot kcut" role="button" tabindex="0" title="Click to choose which reasons are Actual cuts and which are Other faults"><div class="ktop"><span class="ki">' + ic + '</span><div class="eq">' +
+          '<div class="part pc"><span class="v">' + cuts + '</span><small>Actual cuts</small></div><span class="op">+</span>' +
+          '<div class="part po"><span class="v">' + other + '</span><small>Other faults</small></div><span class="op">=</span>' +
+          '<div class="part pt"><span class="v">' + rows.length + '</span><small>Total</small></div></div></div>' +
+          '<div class="sbar" aria-hidden="true"><i class="bc" style="flex:' + (cuts || (rows.length ? 0 : 1)) + '"></i><i class="bo" style="flex:' + other + '"></i></div>' +
+          '<span class="s ' + k[3] + '">' + esc(k[2]) + '</span></div>';
+      }
       return '<div class="card kpi"><span class="ki">' + ic + '</span><div class="kt"><span class="l">' + esc(k[0]) + '</span><span class="v">' + esc(k[1]) + '</span><span class="s ' + k[3] + '">' + esc(k[2]) + '</span></div></div>';
     }).join('');
 
@@ -823,7 +870,9 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
     el.classList.add('rv'); el.style.setProperty('--d', (i % 3) * 0.1 + 's'); io.observe(el);
   }
   function countUp(k) {
-    var v = k.querySelector('.v'); if (!v) return;
+    Array.prototype.forEach.call(k.querySelectorAll('.v'), countOne);
+  }
+  function countOne(v) {
     var t = v.textContent, m = t.match(/^(\d+)(%| min| \/ \d+)?$/); if (!m) return;
     var to = +m[1], tail = m[2] || '', t0 = performance.now();
     (function step(now) { var p = Math.min(1, (now - t0) / 900), e = 1 - Math.pow(1 - p, 3);
@@ -856,6 +905,47 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
   document.addEventListener('mousemove', function (e) { var k = e.target.closest('.kpi'); document.querySelectorAll('.kpi.tilt').forEach(function (x) { if (x !== k) { x.classList.remove('tilt'); x.style.transform = ''; } });
     if (!k || RM) return; var r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
     k.classList.add('tilt'); k.style.transform = 'perspective(700px) rotateY(' + (x * 10) + 'deg) rotateX(' + (-y * 10) + 'deg) translateY(-4px)'; });
+  /* ---------- Actual cuts: which reasons count as a cut (saved on this computer) ---------- */
+  var CUT_KEY = 'fmc_cut_excluded', NOT_CUT = /low\s*fib(er|re)\s*power|\bsfp\b|hardware|card\s*stuck|patch\s*cord/i;
+  var cutEx = null;
+  try { cutEx = JSON.parse(localStorage.getItem(CUT_KEY) || 'null'); } catch (e) { cutEx = null; }
+  function excluded(reason) { return cutEx ? cutEx.indexOf(reason) >= 0 : NOT_CUT.test(reason); }
+  function isCut(r) { var k = String(r.reason || '').trim(); return !!k && !excluded(k); }
+  var cutDraft = {};
+  function openCuts() {
+    if (!RS) return;
+    cutDraft = {}; reasonNames(RS.rc).forEach(function (k) { cutDraft[k] = !excluded(k); });
+    renderCuts(); $('cOverlay').classList.remove('hidden');
+  }
+  function renderCuts() {
+    var rc = RS.rc, names = Object.keys(cutDraft).sort(function (a, b) { return (rc[b] || 0) - (rc[a] || 0) || a.localeCompare(b); });
+    var on = 0, noReason = RS.total - Object.keys(rc).reduce(function (a, k) { return a + rc[k]; }, 0);
+    $('cList').innerHTML = names.map(function (k, i) {
+      if (cutDraft[k]) on += rc[k] || 0;
+      return '<label class="cbox' + (cutDraft[k] ? '' : ' off') + '"><input type="checkbox" data-i="' + i + '"' + (cutDraft[k] ? ' checked' : '') + '><span>' + esc(k) + '</span><span class="cn">' + (rc[k] || 0) + '</span></label>';
+    }).join('') || '<p class="empty">No reasons in this period.</p>';
+    $('cList')._names = names;
+    $('cFoot').textContent = on + ' Actual cuts + ' + (RS.total - on) + ' Other faults = ' + RS.total + (noReason > 0 ? ' (' + noReason + ' without a reason count as Other)' : '') + ' · saved on this computer';
+  }
+  $('cList').addEventListener('change', function (e) { var i = e.target.getAttribute('data-i'); if (i == null) return; cutDraft[this._names[+i]] = e.target.checked; renderCuts(); });
+  $('cAll').addEventListener('click', function () { Object.keys(cutDraft).forEach(function (k) { cutDraft[k] = true; }); renderCuts(); });
+  $('cNone').addEventListener('click', function () { Object.keys(cutDraft).forEach(function (k) { cutDraft[k] = false; }); renderCuts(); });
+  function closeCuts() { $('cOverlay').classList.add('hidden'); }
+  $('cClose').addEventListener('click', closeCuts); $('cCancel').addEventListener('click', closeCuts);
+  $('cOverlay').addEventListener('click', function (e) { if (e.target === this) closeCuts(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('cOverlay').classList.contains('hidden')) closeCuts(); });
+  $('cSave').addEventListener('click', function () {
+    // keep earlier choices for reasons not in this period, update the ones shown
+    var ex = {}; (cutEx || []).forEach(function (k) { ex[k] = 1; });
+    if (!cutEx) (D && D.reasons || []).concat(Object.keys(RS.rc)).forEach(function (k) { if (NOT_CUT.test(k)) ex[k] = 1; });
+    Object.keys(cutDraft).forEach(function (k) { if (cutDraft[k]) delete ex[k]; else ex[k] = 1; });
+    cutEx = Object.keys(ex);
+    try { localStorage.setItem(CUT_KEY, JSON.stringify(cutEx)); } catch (e) {}
+    closeCuts(); render(false);
+  });
+  $('kpis').addEventListener('click', function (e) { if (e.target.closest('.kcut')) openCuts(); });
+  $('kpis').addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && e.target.closest('.kcut')) { e.preventDefault(); openCuts(); } });
+
   /* ---------- events ---------- */
   document.querySelector('.seg').addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
