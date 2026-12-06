@@ -132,7 +132,6 @@
   :root { --ink:#0d3b22; --muted:#5f7a66; --line:#dbe9cf; --soft:#e6f0de; --bg:#f4f8f0; --head:#0d3b22; --teal:#0b7a3e; --red:#f43f5e;
           --g1: linear-gradient(135deg,#0b7a3e,#8dc63f); --g2: linear-gradient(135deg,#8dc63f,#3fa34d); --g3: linear-gradient(135deg,#f87171,#dc2626);
           --g4: linear-gradient(135deg,#f59e0b,#f97316); --g5: linear-gradient(135deg,#064e2b,#0b7a3e); --g6: linear-gradient(135deg,#10b981,#8dc63f); }
-  html { scroll-behavior: smooth; }
   html, body { background: var(--bg); font-family: "Plus Jakarta Sans", Inter, system-ui, sans-serif; color: var(--ink); }
   .sprog { position: fixed; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg,#8dc63f,#0b7a3e,#8dc63f); transform-origin: 0 50%; transform: scaleX(0); z-index: 3000; }
   .topnav { position: fixed; top: 0; left: 0; right: 0; z-index: 2500; transition: all .35s; padding: 14px 0; }
@@ -293,6 +292,15 @@
     background-size: 22px 22px, 600px 400px, 100% 100%, 100% 100%;
     background-attachment: fixed; }
 /* ===== live-page additions ===== */
+/* one search only (top bar); the filters panel is a single row */
+.filters .search { display: none; }
+.tsearch input { width: 220px; } .tsearch input:focus { width: 300px; }
+@media (min-width: 1200px) { .filters { flex-wrap: nowrap; } .filters .fsel { flex: 1 1 120px; min-width: 0; } .filters .flab input { width: 150px; } }
+/* tab scroll: the section you land on lifts and glows */
+.arrive { animation: arrive 1.1s cubic-bezier(.2,.8,.2,1); }
+@keyframes arrive { 0% { transform: translateY(18px) scale(.985); box-shadow: 0 0 0 0 rgba(141,198,63,0); }
+  35% { transform: none; box-shadow: 0 0 0 6px rgba(141,198,63,.45), 0 18px 50px rgba(11,122,62,.18); } 100% { box-shadow: 0 10px 40px rgba(6,46,24,.06); } }
+.tab.go { animation: tabgo .5s cubic-bezier(.3,1.6,.5,1); } @keyframes tabgo { 40% { transform: scale(.9); } }
 .shell { overflow-x: clip; }
 .av3 { width: auto; padding: 0 14px; font-size: 13px; letter-spacing: .3px; }
 .kpi.rv.in.quiet { transition: none; }
@@ -311,7 +319,7 @@ body.nodata .hfilt, body.nodata .hr { display: none; }
     <div class="brand3"><div class="logo3">FMC</div><b>FMC<span>.live</span></b></div>
     <div class="tabs" id="tabs"><a href="#top" class="tab on" data-t="top">Overview</a><a href="#sec-map" class="tab" data-t="sec-map">Map</a><a href="#sec-open" class="tab" data-t="sec-open">Open</a><a href="#sec-an" class="tab" data-t="sec-an">Analysis</a><a href="#sec-team" class="tab" data-t="sec-team">Teams</a><a href="#sec-ent" class="tab" data-t="sec-ent">Entries</a><span class="tabpill" id="tabpill"></span></div>
     <div class="navr">
-      <div class="tsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" id="tQ" placeholder="Search…" aria-label="Quick search"></div>
+      <div class="tsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg><input type="text" id="tQ" placeholder="Search fault name, RCA…" aria-label="Search faults"></div>
       <button type="button" class="bell" id="bell" aria-label="Open faults"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><em id="bellN">0</em></button>
       <span class="av3" title="Signed in as Admin">Admin</span>
     </div>
@@ -629,7 +637,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
       var tot = s[1].reduce(function (a, p) { return a + p[1]; }, 0), acc = 0;
       var g = tot ? s[1].map(function (p) { var a = acc / tot * 360; acc += p[1]; return p[2] + ' ' + a + 'deg ' + (acc / tot * 360) + 'deg'; }).join(',') : '#e4f1ee 0 360deg';
       return '<div class="dn"><div class="donut" style="background:conic-gradient(' + g + ')"><div><b>' + tot + '</b><small>' + s[0] + '</small></div></div>' +
-        '<div class="dleg">' + s[1].map(function (p) { return '<span><i class="sk" style="background:' + p[2] + '"></i>' + p[0] + '<b>' + (tot ? Math.round(p[1] / tot * 100) : 0) + '%</b></span>'; }).join('') + '</div></div>';
+        '<div class="dleg">' + s[1].map(function (p) { return '<span><i class="sk" style="background:' + p[2] + '"></i>' + p[0] + '<b>' + p[1] + '</b></span>'; }).join('') + '</div></div>';
     }).join('');
 
     // teams
@@ -753,18 +761,46 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
   /* ---------- Design 3: scroll + click animations ---------- */
   var tabsEl = $('tabs'), pill = $('tabpill'), tabList = Array.prototype.slice.call(document.querySelectorAll('.tab'));
   function movePill(a) { pill.style.width = a.offsetWidth + 'px'; pill.style.transform = 'translateX(' + a.offsetLeft + 'px)'; tabList.forEach(function (x) { x.classList.toggle('on', x === a); }); }
-  tabList.forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); movePill(a); var t = $(a.dataset.t); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); }); });
+  // tab click: glide down (or up) to the section with an eased scroll, then the section lifts and glows
+  var gliding = false, glideId = 0;
+  function glideTo(t, done) {
+    var start = scrollY, end = Math.max(0, Math.min(t.getBoundingClientRect().top + scrollY - 90, document.documentElement.scrollHeight - innerHeight));
+    var dist = end - start, ms = Math.min(1400, Math.max(650, Math.abs(dist) * 0.55)), t0 = performance.now(), id = ++glideId;
+    function ease(x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+    gliding = true;
+    (function step(now) {
+      if (id !== glideId) return;
+      var p = Math.min(1, (now - t0) / ms); window.scrollTo(0, start + dist * ease(p));
+      if (p < 1) requestAnimationFrame(step); else { gliding = false; if (done) done(); }
+    })(t0);
+  }
+  window.addEventListener('wheel', function () { glideId++; gliding = false; }, { passive: true });
+  window.addEventListener('touchstart', function () { glideId++; gliding = false; }, { passive: true });
+  function land(el) {
+    if (!el || el.id === 'top') return;
+    var box = el.classList.contains('card') ? el : el.querySelector('.card') || el;
+    box.classList.remove('arrive'); void box.offsetWidth; box.classList.add('arrive');
+    setTimeout(function () { box.classList.remove('arrive'); }, 1200);
+  }
+  tabList.forEach(function (a) { a.addEventListener('click', function (e) {
+    e.preventDefault(); movePill(a); a.classList.remove('go'); void a.offsetWidth; a.classList.add('go');
+    var t = $(a.dataset.t); if (!t) return;
+    if (t.classList.contains('rv')) t.classList.add('in');
+    Array.prototype.forEach.call(t.querySelectorAll('.rv'), function (c) { c.classList.add('in'); });
+    glideTo(t, function () { movePill(a); land(t); });
+  }); });
   setTimeout(function () { movePill(tabList[0]); }, 50); window.addEventListener('resize', function () { movePill(document.querySelector('.tab.on')); });
   $('tQ').addEventListener('input', function () { $('fQ').value = this.value; $('fQ').dispatchEvent(new Event('input')); });
-  $('bell').addEventListener('click', function () { var t = $('sec-open'); window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' }); t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); });
+  $('bell').addEventListener('click', function () { var t = $('sec-open'); t.classList.add('in'); glideTo(t, function () { t.classList.remove('flash'); void t.offsetWidth; t.classList.add('flash'); }); });
   // scroll: progress bar, nav shrink, parallax, scrollspy
   var spy = tabList.map(function (a) { return $(a.dataset.t); });
   function onScroll() {
     var h = document.documentElement.scrollHeight - innerHeight; $('sprog').style.transform = 'scaleX(' + (h > 0 ? scrollY / h : 0) + ')';
     $('topnav').classList.toggle('solid', scrollY > 30);
-    if (RM) { var cur0 = 0; spy.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < 160) cur0 = i; }); if (!tabList[cur0].classList.contains('on')) movePill(tabList[cur0]); return; }
+    if (RM) { if (gliding) return; var cur0 = 0; spy.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < 160) cur0 = i; }); if (!tabList[cur0].classList.contains('on')) movePill(tabList[cur0]); return; }
     var y = scrollY; document.querySelectorAll('.orb').forEach(function (o, i) { o.style.translate = '0 ' + (y * (0.15 + i * 0.12)) + 'px'; });
     document.querySelector('.heroin').style.cssText = 'transform: translateY(' + (y * 0.25) + 'px); opacity: ' + Math.max(0, 1 - y / 520);
+    if (gliding) return;
     var cur = 0; spy.forEach(function (sec, i) { if (sec && sec.getBoundingClientRect().top < 160) cur = i; });
     if (!tabList[cur].classList.contains('on')) movePill(tabList[cur]);
   }
