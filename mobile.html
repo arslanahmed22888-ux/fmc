@@ -6,7 +6,14 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0d3b22">
-<title>FMC Mobile Dashboard</title>
+<title>FMC Live</title>
+<link rel="manifest" href="fmc-live.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="fmc-live-192.png">
+<link rel="apple-touch-icon" href="fmc-live-180.png">
+<meta name="application-name" content="FMC Live">
+<meta name="apple-mobile-web-app-title" content="FMC Live">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="claude:search" content="A phone dashboard for fiber fault entries: total faults split into actual cuts and other faults, average reach and restore times, night faults and active teams. Tabs for home, entries with search and details, a fault map and team performance. Dark green and lime theme, like a field operations app.">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -100,6 +107,12 @@ body.meter [data-m]{opacity:.5}
 .chip{height:36px;padding:0 13px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:600;font-size:12.5px;display:flex;align-items:center;gap:6px;cursor:pointer;flex:none}
 .chip[aria-pressed=true]{background:var(--lime);color:#063d20;border-color:var(--lime);font-weight:800}
 .chip i{width:8px;height:8px;border-radius:50%}
+.msel{position:relative;flex:none;display:flex;align-items:center}
+.msel select{appearance:none;-webkit-appearance:none;height:36px;max-width:170px;padding:0 30px 0 32px;border-radius:18px;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-weight:600;font-size:12.5px;cursor:pointer;text-overflow:ellipsis}
+.msel select option{color:#0d3b22;background:#fff}
+.msel.on select{background:var(--lime);color:#063d20;border-color:var(--lime);font-weight:800}
+.msel svg{position:absolute;pointer-events:none}.msel .pi{left:11px}.msel .ca{right:11px}
+.msel.on svg{color:#063d20}
 .custom{display:flex;gap:8px}
 .custom label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:11.5px;color:#cfe6b0}
 .custom input{height:40px;border-radius:10px;border:0;padding:0 8px;font-size:14px;color:var(--ink);background:#fff;width:100%}
@@ -265,10 +278,12 @@ nav.tabs button[aria-current=page] span{background:#e4f3c4}
 var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7S0fwZ1EwA-LZT7hWfqAAKsM2-HIPSnGFD_QAG3n-m0/exec';
 {
   var KEY = new URLSearchParams(location.search).get('key') || '';
+  // the home-screen shortcut may open without ?key= : use the key this phone saw last time
+  try { if (KEY) localStorage.setItem('fmc_m_key', KEY); else KEY = localStorage.getItem('fmc_m_key') || ''; } catch (e) {}
   var DEMO = !KEY;
   var FC = { SMD: '#0f766e', JTN: '#1d4ed8', GTN: '#b45309' };
   var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  var F = { period: 'month', from: '', to: '', fmc: '', q: '' };
+  var F = { period: 'month', from: '', to: '', fmc: '', team: '', q: '' };
   var D = null, view = 'home', openIdx = -1, shown = 20, CACHE_KEY = 'fmc_m_cache_v1';
   var map = null, layer = null, leafletLoading = false;
   function $(id) { return document.getElementById(id); }
@@ -357,6 +372,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
   function match(r, R) {
     if (R && (r.d < R.from || r.d > R.to)) return false;
     if (F.fmc && r.fmc !== F.fmc) return false;
+    if (F.team && r.team !== F.team) return false;
     return true;
   }
   function search(r) {
@@ -432,10 +448,11 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
   var ROWS = [], RC = {}, RNG = null;
   function render() {
     if (!D) return;
+    fillTeams();
     var R = RNG = range();
     var rows = ROWS = D.rows.filter(function (r) { return match(r, R); });
     var prev = D.rows.filter(function (r) { return match(r, { from: R.pf, to: R.pt }); });
-    $('dateLine').textContent = nice(R.from) + (R.from !== R.to ? ' – ' + nice(R.to) : '') + ' ' + R.to.slice(0, 4) + (F.fmc ? ' · ' + F.fmc : '') + (D.demo ? ' · sample entries' : '');
+    $('dateLine').textContent = nice(R.from) + (R.from !== R.to ? ' – ' + nice(R.to) : '') + ' ' + R.to.slice(0, 4) + (F.fmc ? ' · ' + F.fmc : '') + (F.team ? ' · ' + F.team : '') + (D.demo ? ' · sample entries' : '');
     // total card
     var cuts = rows.filter(isCut).length, other = rows.length - cuts, diff = rows.length - prev.length;
     $('totLabel').textContent = 'Total faults ' + R.lab;
@@ -616,6 +633,19 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
     b.addEventListener('click', function () { F.fmc = f; Array.prototype.forEach.call($('chips').children, function (c) { c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); }); openIdx = -1; render(); });
     $('chips').appendChild(b);
   });
+  // team member picker, right after All / SMD / JTN / GTN
+  var ms = document.createElement('label'); ms.className = 'msel';
+  ms.innerHTML = '<svg class="pi" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>' +
+    '<select id="fTeam" aria-label="Team member"><option value="">All members</option></select>' +
+    '<svg class="ca" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  $('chips').appendChild(ms);
+  $('fTeam').addEventListener('change', function () { F.team = this.value; ms.classList.toggle('on', !!F.team); openIdx = -1; shown = 20; render(); });
+  function fillTeams() {
+    if (!D) return; var el = $('fTeam'), keep = F.team, T = {};
+    (D.teams || []).forEach(function (t) { if (t) T[t] = 1; }); D.rows.forEach(function (r) { if (r.team) T[r.team] = 1; });
+    el.innerHTML = '<option value="">All members</option>' + Object.keys(T).sort().map(function (t) { return '<option value="' + esc(t) + '">' + esc(t) + '</option>'; }).join('');
+    el.value = keep; if (el.value !== keep) { F.team = ''; ms.classList.remove('on'); }
+  }
   var qt; $('q').addEventListener('input', function () { var v = this.value; clearTimeout(qt); qt = setTimeout(function () { F.q = v.trim(); openIdx = -1; shown = 20; renderEntries(); }, 200); });
   $('entList').addEventListener('click', function (e) { if (e.target.closest('a')) return; var b = e.target.closest('.en'); if (!b) return; var i = +b.dataset.i; openIdx = openIdx === i ? -1 : i; renderEntries(); });
   $('moreBtn').addEventListener('click', function () { shown += 20; renderEntries(); });
