@@ -1,0 +1,12 @@
+{
+  "name": "FMC Live",
+  "short_name": "FMC Live",
+  "description": "Live fiber cuts dashboard (LTR-S)",
+  "display": "standalone",
+  "background_color": "#0d3b22",
+  "theme_color": "#0d3b22",
+  "icons": [
+    { "src": "fmc-live-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "fmc-live-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
