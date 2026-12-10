@@ -335,54 +335,13 @@ body.nodata .hfilt, body.nodata .hr { display: none; }
 @media (max-width: 560px) { .heroin { flex-direction: column; align-items: flex-start; } .hr { align-self: center; } }
 @media (prefers-reduced-motion: reduce) { .kpi { transform: none !important; } .heroin { transform: none !important; opacity: 1 !important; } }
 
-/* ===== v7: splash + meter numbers ===== */
-#splash{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;color:#fff;
- background:radial-gradient(700px 500px at 75% 15%,rgba(141,198,63,.35),transparent 60%),radial-gradient(600px 500px at 15% 90%,rgba(18,128,63,.55),transparent 60%),linear-gradient(135deg,#032a16,#0d3b22 45%,#064e2b);
- transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
-#splash.out{opacity:0;transform:scale(1.06);pointer-events:none}
-#splash::before{content:"";position:absolute;inset:0;opacity:.25;background-image:linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(circle at 50% 45%,#000 20%,transparent 70%)}
-/* fibre lines */
-#splash .fib{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
-#splash .fib path{fill:none;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:140 900;animation:sflow 2.4s linear infinite}
-#splash .fib path:nth-child(2){animation-delay:-.8s;animation-duration:2.9s}#splash .fib path:nth-child(3){animation-delay:-1.6s;animation-duration:2.2s}
-@keyframes sflow{from{stroke-dashoffset:1040}to{stroke-dashoffset:0}}
-#splash .mark{position:relative;width:132px;height:132px;display:flex;align-items:center;justify-content:center;animation:spop .7s cubic-bezier(.3,1.6,.5,1) both}
-#splash .mark svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
-#splash .mark .trk{fill:none;stroke:rgba(255,255,255,.12);stroke-width:5}
-#splash .mark .arc{fill:none;stroke:#b9e36b;stroke-width:5;stroke-linecap:round;stroke-dasharray:327;stroke-dashoffset:327;filter:drop-shadow(0 0 6px #a6e05a);animation:sfill 1.7s cubic-bezier(.4,0,.2,1) .2s forwards}
-@keyframes sfill{to{stroke-dashoffset:0}}
-#splash .slogo{width:78px;height:78px;border-radius:22px;background:linear-gradient(135deg,#8dc63f,#3fa34d);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;letter-spacing:.5px;box-shadow:0 14px 40px rgba(141,198,63,.5);animation:sglow 1.6s ease-in-out infinite alternate}
-@keyframes sglow{to{box-shadow:0 14px 60px rgba(185,227,107,.85)}}
-@keyframes spop{from{opacity:0;transform:scale(.6)}}
-#splash h1{position:relative;margin:26px 0 6px;font-size:40px;font-weight:800;letter-spacing:-1.2px;animation:sup .7s .25s cubic-bezier(.2,.8,.2,1) both}
-#splash h1 span{background:linear-gradient(90deg,#b9e36b,#8dc63f,#e4f3c4,#b9e36b);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sgrad 3s linear infinite}
-@keyframes sgrad{to{background-position:300% 0}}
-#splash .ssub{position:relative;margin:0;color:#d9eebc;font-size:14px;font-weight:500;animation:sup .7s .4s both}
-@keyframes sup{from{opacity:0;transform:translateY(14px)}}
-#splash .status{position:relative;margin-top:34px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;color:#c5e88a;animation:sup .7s .55s both}
-#splash .dots i{display:inline-block;width:6px;height:6px;margin:0 2px;border-radius:50%;background:#b9e36b;animation:sdot 1s ease-in-out infinite}
-#splash .dots i:nth-child(2){animation-delay:.15s}#splash .dots i:nth-child(3){animation-delay:.3s}
-@keyframes sdot{50%{transform:translateY(-5px);opacity:.4}}
-#splash .foot{position:absolute;bottom:max(22px,env(safe-area-inset-bottom));font-size:11.5px;color:rgba(217,238,188,.6);letter-spacing:.4px}
-@media(max-width:480px){#splash h1{font-size:32px}#splash .mark{width:116px;height:116px}#splash .slogo{width:68px;height:68px;font-size:19px}}
-@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}#splash .mark .arc{stroke-dashoffset:0}}
+/* ===== v7: meter numbers ===== */
 /* numbers: lighter while the meter swings, full colour when they settle */
 [data-m]{transition:opacity .45s;font-variant-numeric:tabular-nums}
 body.meter [data-m]{opacity:.5}
 </style>
 </head>
 <body>
-<div id="splash" role="status" aria-label="Loading FMC live dashboard">
- <svg class="fib" viewBox="0 0 1000 700" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M-50 520 C200 420 380 640 620 500 S900 380 1060 450" stroke="#8dc63f"/>
-  <path d="M-50 180 C180 260 360 80 600 190 S880 300 1060 220" stroke="#b9e36b"/>
-  <path d="M-50 350 C220 300 420 420 640 340 S880 260 1060 330" stroke="#e4f3c4"/>
- </svg>
- <div class="mark"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="trk" cx="60" cy="60" r="52"/><circle class="arc" cx="60" cy="60" r="52"/></svg><div class="slogo">FMC</div></div>
- <h1>Live <span>Fiber Cuts</span></h1>
- <p class="ssub">LTR-S network · straight from the field</p>
- <div class="status"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span id="splashT">Connecting to live data</span></div>
- <div class="foot">PTCL · FMC.live</div>
 </div>
 <div class="sprog" id="sprog"></div>
 <nav class="topnav" id="topnav">
@@ -924,7 +883,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
   var RM = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* ---------- v7 numbers: swing like a meter while loading, then brake onto the real number ---------- */
   var tgt = {}, cur = {}, METER = !RM, mStart = Date.now(), mTimer = null, gotData = false;
-  var SPLASH_END = 1800, MIN_AFTER = 700;
+  var SPLASH_END = 0, MIN_AFTER = 1100;   // numbers swing at least ~1 s before they settle
   var MAXV = { cut: 300, other: 150, tot: 0, ring: 0, k0: 120, k1: 360, k2: 100, k3: 8 };
   var SPK = { cut: 'n', other: 'n', tot: 'n', ring: 'n', k0: 'dur', k1: 'dur', k2: '%', k3: 'frac' };
   function fmtM(kind, v, den) {
@@ -974,7 +933,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
       glide(k, old, t.v, 650, function () { finish(k); });
     });
   }
-  /* cards with swinging numbers, shown after the splash if the data is still on its way */
+  /* cards with swinging numbers, shown at once while the data is on its way */
   function skeleton() {
     if (D || !METER) return;
     showApp();
@@ -1123,7 +1082,7 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
 
   /* ---------- start ---------- */
   if (!API_URL || API_URL.indexOf('script.google.com') < 0) { message('Dashboard is not set up yet', 'Paste the Web app URL into dashboard.html (API_URL).'); return; }
-  if (!KEY) { var sp0 = $('splash'); if (sp0) sp0.remove(); message('This link is not valid', 'Ask the administrator for the current dashboard link.'); return; }
+  if (!KEY) { message('This link is not valid', 'Ask the administrator for the current dashboard link.'); return; }
   live(false, 'Connecting…');
   if (METER) { document.body.classList.add('meter'); mTimer = setInterval(spinTick, 90); }
   // the last data this browser saw, shown at once (same day only)
@@ -1132,12 +1091,8 @@ var API_URL = 'https://script.google.com/macros/s/AKfycbxxVBsvFIiDasr5qsnCi8q_P7
     var tds = td.getFullYear() + '-' + pad(td.getMonth() + 1) + '-' + pad(td.getDate());
     if (sv0 && sv0.ok && sv0.today === tds) { useData(sv0, true); live(false, 'Saved data from ' + sv0.updated + ' · updating…'); }
   } catch (e) {}
-  load('');   // starts now, behind the splash
-  setTimeout(function () { var t = $('splashT'); if (t) t.textContent = 'Loading faults'; }, 900);
-  setTimeout(function () {
-    var sp = $('splash'); if (sp) { sp.classList.add('out'); setTimeout(function () { sp.remove(); }, 700); }
-    skeleton();
-  }, SPLASH_END);
+  load('');
+  skeleton();   // cards with swinging numbers until the data arrives
   setTimeout(function () { if (METER && !gotData) { stopMeter(); Object.keys(MAXV).forEach(function (k) { var e = mel(k); if (e) e.textContent = '–'; }); } }, 30000);
   setInterval(function () { if (!document.hidden) load('', true); }, 60000);
 })();
